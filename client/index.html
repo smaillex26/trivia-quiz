@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TriviaLive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- ══════════════════════════════════════ HOME ══ -->
+    <div id="screen-home" class="screen active">
+      <div class="card">
+        <div class="logo">
+          <h1><span class="hi">Trivia</span><span class="lo">Live</span></h1>
+          <p>Multijoueur · Questions en temps réel</p>
+        </div>
+
+        <div id="home-error" class="error-box"></div>
+
+        <!-- Boutons principaux -->
+        <div id="section-main-buttons">
+          <button class="btn btn-primary" onclick="showCreateForm()">
+            Créer une partie
+          </button>
+          <div class="divider">ou</div>
+          <button class="btn btn-secondary" onclick="showJoinForm()">
+            Rejoindre avec un code
+          </button>
+        </div>
+
+        <!-- Formulaire création -->
+        <div id="section-create-form" style="display:none;">
+          <div class="tag">Nouvelle partie</div>
+          <div class="input-group">
+            <label>Pseudo</label>
+            <input id="create-nickname" type="text" placeholder="Votre pseudo" maxlength="20" autocomplete="off" />
+          </div>
+          <div class="input-group">
+            <label>Nombre de questions &nbsp;(1 – 30)</label>
+            <input id="create-num-questions" type="number" min="1" max="30" value="10" />
+          </div>
+          <div class="input-group">
+            <label>Secondes par question &nbsp;(5 – 30)</label>
+            <input id="create-time-limit" type="number" min="5" max="30" value="10" />
+          </div>
+          <button class="btn btn-primary" onclick="createSession()">Créer la partie</button>
+          <button class="btn btn-ghost mt-12" onclick="showMainButtons()">← Retour</button>
+        </div>
+
+        <!-- Formulaire rejoindre -->
+        <div id="section-join-form" style="display:none;">
+          <div class="tag">Rejoindre</div>
+          <div class="input-group">
+            <label>Code de session</label>
+            <input id="join-code" type="text" placeholder="EX : A1B2C3" maxlength="6"
+              style="text-transform:uppercase;letter-spacing:6px;font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:700;" autocomplete="off" />
+          </div>
+          <div class="input-group">
+            <label>Pseudo</label>
+            <input id="join-nickname" type="text" placeholder="Votre pseudo" maxlength="20" autocomplete="off" />
+          </div>
+          <button class="btn btn-primary" onclick="joinSession()">Rejoindre</button>
+          <button class="btn btn-ghost mt-12" onclick="showMainButtons()">← Retour</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ LOBBY ══ -->
+    <div id="screen-lobby" class="screen">
+      <div class="card">
+        <div class="logo">
+          <h1><span class="hi">Trivia</span><span class="lo">Live</span></h1>
+        </div>
+
+        <div class="session-code">
+          <div class="label">Partagez ce code avec vos amis</div>
+          <div class="code" id="lobby-code">——</div>
+        </div>
+
+        <div class="info-row">
+          <div class="info-chip">
+            <span class="value" id="lobby-num-questions">—</span>
+            <span class="label">Questions</span>
+          </div>
+          <div class="info-chip">
+            <span class="value" id="lobby-time-limit">—</span>
+            <span class="label">Sec / question</span>
+          </div>
+        </div>
+
+        <div class="players-section">
+          <h3>Joueurs connectés &nbsp;·&nbsp; <span id="lobby-player-count">0</span></h3>
+          <div class="player-list" id="lobby-player-list"></div>
+        </div>
+
+        <div id="lobby-creator-section" style="display:none;">
+          <button class="btn btn-success" id="btn-start" onclick="startGame()">
+            ▶&nbsp; Lancer la partie
+          </button>
+          <p class="text-muted text-center mt-12">Vous êtes l'hôte — lancez quand vous voulez.</p>
+        </div>
+
+        <div id="lobby-waiting-section" style="display:none;">
+          <p class="waiting-text text-center">En attente du lancement par l'hôte</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ GAME ══ -->
+    <div id="screen-game" class="screen">
+      <div class="card">
+        <div class="question-header">
+          <span class="question-pill" id="question-number">Q 1 / 10</span>
+          <span class="score-pill" id="my-score-display">0 pts</span>
+        </div>
+
+        <div class="timer-container">
+          <div class="timer-display">
+            <div>
+              <span class="timer-number" id="timer-text">10</span>
+            </div>
+            <span class="timer-label">secondes</span>
+          </div>
+          <div class="timer-bar-bg">
+            <div class="timer-bar" id="timer-bar"></div>
+          </div>
+        </div>
+
+        <div class="question-text" id="question-text">Chargement…</div>
+
+        <div class="feedback-banner" id="feedback-banner"></div>
+
+        <div class="answers-grid" id="answers-grid"></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ RESULT ══ -->
+    <div id="screen-question-result" class="screen">
+      <div class="card">
+        <p class="result-title">Résultat</p>
+
+        <div class="correct-answer-box">
+          <div class="label">✓ Bonne réponse</div>
+          <div class="answer" id="result-correct-answer">—</div>
+        </div>
+
+        <p class="section-title">Classement</p>
+        <div class="leaderboard-scroll">
+          <ul class="leaderboard" id="result-leaderboard"></ul>
+        </div>
+
+        <p class="waiting-text text-center mt-16">Prochaine question dans quelques secondes</p>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ FINAL ══ -->
+    <div id="screen-final" class="screen">
+      <div class="card">
+        <div class="trophy">🏆</div>
+        <h2 class="final-title">Partie terminée !</h2>
+        <p class="final-subtitle">Classement final</p>
+
+        <div class="leaderboard-scroll">
+          <ul class="leaderboard" id="final-leaderboard"></ul>
+        </div>
+
+        <button class="btn btn-primary mt-24" onclick="goHome()">
+          Retour à l'accueil
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
